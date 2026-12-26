@@ -8,6 +8,7 @@ from fbmcp_ml.routers.attribution import router as attribution_router
 from fbmcp_ml.routers.forecast import router as forecast_router
 from fbmcp_ml.routers.matching import router as matching_router
 from fbmcp_ml.routers.models import router as models_router
+from fbmcp_ml.routers.patterns import router as patterns_router
 from fbmcp_ml.routers.precursors import router as precursors_router
 
 
@@ -31,6 +32,7 @@ def create_app() -> FastAPI:
     app.include_router(forecast_router)
     app.include_router(matching_router)
     app.include_router(models_router)
+    app.include_router(patterns_router)
     app.include_router(precursors_router)
 
     return app
