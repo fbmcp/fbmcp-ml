@@ -10,6 +10,7 @@ Mandatory rules for any agent reading, modifying, or documenting `fbmcp-ml`.
 4. **Keep `index.md` up to date.** Whenever you add, rename, or remove a documentation file anywhere in the repository, update `index.md` in the same change so every markdown file has a relative link and a one-sentence purpose.
 5. **One document per feature.** Each implemented ML capability lives in its own file under `docs/features/<feature>.md`.
 6. **Writing style.** Write technical, simple, understandable, grounded prose. State exact file paths, endpoint paths, defaults, and behavior. Avoid marketing language and rhetorical padding (do not use phrases such as "not only ... but also ...", "seamlessly", "leverages", or "empowers").
+7. **No documents in code comments.** Never name, link to, or cite a documentation file (`*.md`) in a code comment, docstring, or configuration-file comment. Write the reason in the comment itself. When you edit a comment that names one, remove the reference. Files the program reads or packages at run time are not documentation files.
 
 ## Repository Layout
 
