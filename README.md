@@ -34,7 +34,7 @@ curl http://127.0.0.1:5250/readyz
 
 ```bash
 uv run pytest
-uv run ruff check src tests
+scripts/lint.sh
 ```
 
 ## Docker
@@ -45,6 +45,14 @@ docker run --rm -p 5250:5250 \
   -e FBMCP_ML_API_TOKEN=change-me \
   -v ml_data:/app/data \
   fbmcp-ml
+```
+
+## Format and Lint
+
+```bash
+scripts/lint.sh                        # check every source file (needs uv)
+scripts/lint.sh --fix                  # fix what the tools can fix
+git config core.hooksPath .githooks    # once per clone: run the check before every commit
 ```
 
 ## Documentation

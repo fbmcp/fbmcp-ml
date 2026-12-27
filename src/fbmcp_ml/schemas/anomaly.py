@@ -58,9 +58,7 @@ class AnomalyDetectRequest(BaseModel):
         le=20.0,
         description="Threshold in robust z-score units for stl_mad/ewma (lower = more sensitive)",
     )
-    ewma_alpha: float = Field(
-        default=0.2, gt=0.01, lt=1.0, description="Smoothing factor for ewma"
-    )
+    ewma_alpha: float = Field(default=0.2, gt=0.01, lt=1.0, description="Smoothing factor for ewma")
     contamination: float = Field(
         default=0.05,
         gt=0.0,

@@ -36,9 +36,7 @@ def test_forecast_predict_seasonal_daily_series():
 
 def test_forecast_predict_insufficient_data_guard():
     start = datetime(2026, 10, 1, 0, 0, tzinfo=UTC)
-    points = [
-        {"ts": (start + timedelta(days=d)).isoformat(), "value": 10.0 + d} for d in range(5)
-    ]
+    points = [{"ts": (start + timedelta(days=d)).isoformat(), "value": 10.0 + d} for d in range(5)]
     resp = client.post("/v1/forecast/predict", json={"points": points, "horizon": 3})
     assert resp.status_code == 200
     assert resp.json()["status"] == "insufficient_data"

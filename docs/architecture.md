@@ -1,6 +1,6 @@
 # Internal Architecture
 
-`fbmcp-ml` is a Python FastAPI service (`pyproject.toml`, Python `>= 3.11`, package version `0.1.0`) organized into four layers: application bootstrap and cross-cutting concerns (`main.py`, `config.py`, `auth.py`), HTTP routers (`routers/`), Pydantic v2 schemas (`schemas/`), classical ML engines (`engines/`), and a filesystem-backed model registry (`registry/`).
+`fbmcp-ml` is a Python FastAPI service (`pyproject.toml`, Python `>= 3.11`, package version `4.0.0`) organized into four layers: application bootstrap and cross-cutting concerns (`main.py`, `config.py`, `auth.py`), HTTP routers (`routers/`), Pydantic v2 schemas (`schemas/`), classical ML engines (`engines/`), and a filesystem-backed model registry (`registry/`).
 
 ## Application Entrypoint
 
@@ -114,3 +114,13 @@ Six of the seven primitives are fully stateless per HTTP request. Only supervise
 | Payload exceeds `max_points`, `max_slices`, `max_training_rows`, `max_scoring_rows`, `max_matching_records`, or `max_matching_pairs` (`TooManyPairsError`) | `413 Request Entity Too Large` | `routers/*.py` |
 | Invalid JSON types, missing required fields, out-of-range parameters, or failed `@model_validator` checks | `422 Unprocessable Entity` | FastAPI / Pydantic v2 |
 | Too few rows/points, missing required classes, validation ROC-AUC below `min_auc`, zero baseline/current totals, or too few candidate pairs to run EM | `200 OK` with `status: "insufficient_data"` and explanatory `reason` | `engines/*.py` |
+
+## Releases
+
+Pushing a tag `vX.Y.Z` starts `.github/workflows/release.yml`; branch pushes and pull requests start nothing.
+
+1. `version` fails unless the tag equals the version in `pyproject.toml`.
+2. `ci` (`.github/workflows/ci.yml`) runs `scripts/lint.sh`, and `pytest` with the dependencies in `uv.lock` on Linux x64 and arm64. It then builds the wheel `fbmcp_ml-X.Y.Z-py3-none-any.whl`, installs it in an empty environment, and checks that it starts and reports the release version.
+3. `publish` checks the package names, writes `fbmcp-ml-X.Y.Z-SHA256SUMS.txt`, and creates the GitHub release with every package.
+
+`pyproject.toml`, `src/fbmcp_ml/__init__.py`, and `uv.lock` all hold the version and change together.

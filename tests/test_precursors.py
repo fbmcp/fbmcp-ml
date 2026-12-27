@@ -18,9 +18,21 @@ def test_precursors_mines_sequence_and_scores_live_entity():
         base = start + timedelta(days=i * 3)
         events.extend(
             [
-                {"entity_id": f"e-{i % 4}", "ts": (base + timedelta(hours=1)).isoformat(), "event_type": "retry_spike"},
-                {"entity_id": f"e-{i % 4}", "ts": (base + timedelta(hours=2)).isoformat(), "event_type": "latency_warn"},
-                {"entity_id": f"e-{i % 4}", "ts": (base + timedelta(hours=3)).isoformat(), "event_type": "outage"},
+                {
+                    "entity_id": f"e-{i % 4}",
+                    "ts": (base + timedelta(hours=1)).isoformat(),
+                    "event_type": "retry_spike",
+                },
+                {
+                    "entity_id": f"e-{i % 4}",
+                    "ts": (base + timedelta(hours=2)).isoformat(),
+                    "event_type": "latency_warn",
+                },
+                {
+                    "entity_id": f"e-{i % 4}",
+                    "ts": (base + timedelta(hours=3)).isoformat(),
+                    "event_type": "outage",
+                },
             ]
         )
 
@@ -29,12 +41,22 @@ def test_precursors_mines_sequence_and_scores_live_entity():
         t = start + timedelta(days=d, hours=12)
         events.append({"entity_id": "e-quiet", "ts": t.isoformat(), "event_type": "heartbeat"})
         if d % 10 == 0:
-            events.append({"entity_id": "e-quiet", "ts": (t + timedelta(minutes=30)).isoformat(), "event_type": "retry_spike"})
+            events.append(
+                {
+                    "entity_id": "e-quiet",
+                    "ts": (t + timedelta(minutes=30)).isoformat(),
+                    "event_type": "retry_spike",
+                }
+            )
 
     # Live entity currently showing the exact precursor sequence
     now = datetime(2026, 12, 20, 10, 0, tzinfo=UTC)
     recent_events = [
-        {"entity_id": "live-risky", "ts": (now - timedelta(hours=1)).isoformat(), "event_type": "retry_spike"},
+        {
+            "entity_id": "live-risky",
+            "ts": (now - timedelta(hours=1)).isoformat(),
+            "event_type": "retry_spike",
+        },
         {"entity_id": "live-risky", "ts": now.isoformat(), "event_type": "latency_warn"},
         {"entity_id": "live-calm", "ts": now.isoformat(), "event_type": "heartbeat"},
     ]

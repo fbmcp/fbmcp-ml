@@ -54,9 +54,7 @@ class PrecursorPattern(BaseModel):
     target_rate: float
     baseline_rate: float
     lift: float
-    confidence: float = Field(
-        ..., description="Empirical P(target | pattern observed in window)"
-    )
+    confidence: float = Field(..., description="Empirical P(target | pattern observed in window)")
     median_lead_seconds: float
 
 

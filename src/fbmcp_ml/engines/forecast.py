@@ -11,8 +11,6 @@ import numpy as np
 from statsmodels.tsa.forecasting.theta import ThetaModel
 from statsmodels.tsa.holtwinters import ExponentialSmoothing
 
-logger = logging.getLogger(__name__)
-
 from fbmcp_ml.schemas.common import ResultStatus
 from fbmcp_ml.schemas.forecast import (
     EntityForecastResult,
@@ -25,6 +23,8 @@ from fbmcp_ml.schemas.forecast import (
     PaceForecastResponse,
     PaceTargetForecast,
 )
+
+logger = logging.getLogger(__name__)
 
 _EPS = 1e-9
 _Z_80 = 1.28155  # 10th / 90th percentile of standard normal
@@ -250,11 +250,7 @@ def run_pace_forecast(request: PaceForecastRequest) -> PaceForecastResponse:
     results: list[PaceTargetForecast] = []
     for cur in request.current:
         lead = cur.lead_offset
-        pairs = [
-            (offsets[lead], offsets[0])
-            for offsets in completed.values()
-            if lead in offsets
-        ]
+        pairs = [(offsets[lead], offsets[0]) for offsets in completed.values() if lead in offsets]
         if len(pairs) < request.min_history_targets:
             results.append(
                 PaceTargetForecast(
@@ -274,9 +270,7 @@ def run_pace_forecast(request: PaceForecastRequest) -> PaceForecastResponse:
         at_lead = np.array([p[0] for p in pairs], dtype=np.float64)
         finals = np.array([p[1] for p in pairs], dtype=np.float64)
 
-        valid_ratios = [
-            at_l / fin for at_l, fin in pairs if fin > _EPS
-        ]
+        valid_ratios = [at_l / fin for at_l, fin in pairs if fin > _EPS]
         typical_ratio = float(np.median(valid_ratios)) if valid_ratios else None
 
         # Use multiplicative pickup when current_value > 0 and historical at_lead > 0
@@ -298,7 +292,9 @@ def run_pace_forecast(request: PaceForecastRequest) -> PaceForecastResponse:
                 projected_p10=round(float(p10), 4),
                 projected_p50=round(float(p50), 4),
                 projected_p90=round(float(p90), 4),
-                typical_completion_ratio=round(typical_ratio, 4) if typical_ratio is not None else None,
+                typical_completion_ratio=round(typical_ratio, 4)
+                if typical_ratio is not None
+                else None,
                 matched_history_count=len(pairs),
             )
         )

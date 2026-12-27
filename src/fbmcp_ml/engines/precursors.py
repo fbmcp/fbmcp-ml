@@ -91,7 +91,9 @@ def run_precursor_mining(request: PrecursorMineRequest) -> PrecursorMineResponse
         end_ts = non_target[-1].ts
         while cursor <= end_ts:
             win_end = cursor + lookback
-            overlaps_target = any((t_ts - lookback) < win_end and t_ts >= cursor for t_ts in target_times)
+            overlaps_target = any(
+                (t_ts - lookback) < win_end and t_ts >= cursor for t_ts in target_times
+            )
             if not overlaps_target:
                 win_events = [e for e in non_target if cursor <= e.ts < win_end]
                 if win_events:

@@ -9,7 +9,7 @@ Map of all documentation files in `fbmcp-ml`.
 
 ## Architecture
 
-- [docs/architecture.md](./docs/architecture.md) — Internal FastAPI architecture, configuration, authentication dependency, request validation, filesystem model registry, concurrency model, and error handling.
+- [docs/architecture.md](./docs/architecture.md) — Internal FastAPI architecture, configuration, authentication dependency, request validation, filesystem model registry, concurrency model, error handling, and releases.
 - [docs/system-architecture.md](./docs/system-architecture.md) — Role of `fbmcp-ml` within `fbmcp-suite`, network isolation on the internal `app` network, `fbmcp-c` gateway integration, and failure handling.
 
 ## Features

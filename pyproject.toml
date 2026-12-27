@@ -1,6 +1,6 @@
 [project]
 name = "fbmcp-ml"
-version = "0.1.0"
+version = "4.0.0"
 description = "Core domain-agnostic classical ML engine for the fbmcp suite"
 readme = "README.md"
 license = { text = "MIT" }
@@ -37,3 +37,6 @@ pythonpath = ["src"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]

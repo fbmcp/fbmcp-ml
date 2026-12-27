@@ -216,14 +216,15 @@ def test_quality_and_data_sufficiency_guards(monkeypatch, tmp_path):
 def test_drift_detection_flags_shifted_distribution(monkeypatch, tmp_path):
     client = _client_with_tmp_models(monkeypatch, tmp_path)
     rows = _generate_monitoring_rows(n=160)
-    assert client.post(
-        "/v1/models", json={"model_id": "monitoring.drift-test", "rows": rows}
-    ).json()["status"] == "ok"
+    assert (
+        client.post("/v1/models", json={"model_id": "monitoring.drift-test", "rows": rows}).json()[
+            "status"
+        ]
+        == "ok"
+    )
 
     # Similar distribution -> no drift
-    normal_batch = [
-        {"entity_id": r["entity_id"], "features": r["features"]} for r in rows[-40:]
-    ]
+    normal_batch = [{"entity_id": r["entity_id"], "features": r["features"]} for r in rows[-40:]]
     ok_drift = client.post(
         "/v1/models/monitoring.drift-test/drift",
         json={"rows": normal_batch},

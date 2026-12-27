@@ -1,0 +1,72 @@
+# Copyright (c) 2026 Ioannis Brant-Ioannidis
+# SPDX-License-Identifier: MIT
+
+# Lints and tests fbmcp-ml on Linux x64 and arm64 with the locked dependencies, then builds the Python package
+# (uploaded as the dist-all artifact). It is pure Python: one package serves every platform.
+#
+# It runs only as the ci stage of release.yml, when a vX.Y.Z tag is pushed. Nothing else starts it.
+name: ci
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: The release version (X.Y.Z), used in the package names.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - run: scripts/lint.sh
+
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@v5
+      # The Python of the Docker image.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install uv
+        run: pip install uv
+      - run: uv sync --locked
+      - run: uv run --locked pytest
+
+  package:
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install uv
+        run: pip install uv
+      - name: Build the package
+        run: |
+          uv build --wheel --out-dir dist
+          test -f "dist/fbmcp_ml-${{ inputs.version }}-py3-none-any.whl"
+      # The package on its own, without the source folder: it installs, starts and reports the release version.
+      - name: Check the package
+        run: |
+          uv venv check
+          uv pip install --python check/bin/python dist/*.whl
+          cd check
+          bin/python -c 'import sys, fbmcp_ml, fbmcp_ml.main; sys.exit(fbmcp_ml.__version__ != sys.argv[1])' \
+            "${{ inputs.version }}"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: dist-all
+          path: dist/*.whl
+          if-no-files-found: error

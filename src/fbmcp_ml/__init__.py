@@ -1,3 +1,3 @@
 """Core domain-agnostic classical ML engine for fbmcp."""
 
-__version__ = "0.1.0"
+__version__ = "4.0.0"

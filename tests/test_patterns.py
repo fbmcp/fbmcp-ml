@@ -9,12 +9,28 @@ def test_cluster_patterns_groups_templates_and_detects_new_patterns() -> None:
     client = TestClient(app)
     payload = {
         "lines": [
-            {"ts": "2026-12-26T10:00:00Z", "message": "Timeout connecting to 10.0.1.4 after 5012ms", "source": "term-01"},
-            {"ts": "2026-12-26T10:05:00Z", "message": "Timeout connecting to 10.0.1.9 after 3020ms", "source": "term-02"},
-            {"ts": "2026-12-26T10:10:00Z", "message": "Card reader firmware mismatch 9f2a1c00-1111-2222-3333-444455556666", "source": "term-01"},
+            {
+                "ts": "2026-12-26T10:00:00Z",
+                "message": "Timeout connecting to 10.0.1.4 after 5012ms",
+                "source": "term-01",
+            },
+            {
+                "ts": "2026-12-26T10:05:00Z",
+                "message": "Timeout connecting to 10.0.1.9 after 3020ms",
+                "source": "term-02",
+            },
+            {
+                "ts": "2026-12-26T10:10:00Z",
+                "message": "Card reader firmware mismatch 9f2a1c00-1111-2222-3333-444455556666",
+                "source": "term-01",
+            },
         ],
         "baseline_lines": [
-            {"ts": "2026-12-25T10:00:00Z", "message": "Timeout connecting to 10.0.1.4 after 1000ms", "source": "term-01"},
+            {
+                "ts": "2026-12-25T10:00:00Z",
+                "message": "Timeout connecting to 10.0.1.4 after 1000ms",
+                "source": "term-01",
+            },
         ],
         "max_clusters": 10,
     }

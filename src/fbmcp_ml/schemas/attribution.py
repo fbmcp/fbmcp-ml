@@ -49,7 +49,8 @@ class AttributionDriver(BaseModel):
     current_value: float
     delta: float
     delta_share: float = Field(
-        ..., description="Fraction of total_delta explained by this slice (can exceed 1.0 if other slices offset)"
+        ...,
+        description="Fraction of total_delta explained by this slice (can exceed 1.0 if other slices offset)",
     )
     baseline_share: float
     current_share: float

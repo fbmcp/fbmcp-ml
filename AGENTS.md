@@ -17,6 +17,7 @@ Mandatory rules for any agent reading, modifying, or documenting `fbmcp-ml`.
 ```text
 pyproject.toml                 # Package metadata, dependencies, pytest and ruff config
 Dockerfile                     # python:3.12-slim runtime image running uvicorn on port 5250
+.github/workflows/             # Release pipeline (release.yml) and its tests and package (ci.yml)
 src/fbmcp_ml/
   __init__.py                  # Package version (__version__)
   main.py                      # FastAPI app factory (create_app), /healthz, /readyz, router wiring
@@ -52,6 +53,11 @@ src/fbmcp_ml/
 tests/                         # pytest + FastAPI TestClient suites covering health and all engines
 ```
 
+## Format and Lint
+
+- Run `scripts/lint.sh --fix` after every change; `scripts/lint.sh` must pass. The release pipeline runs it as the `lint` job, and `.githooks/pre-commit` runs it before a commit in clones where `git config core.hooksPath .githooks` is set.
+- The same `scripts/lint.sh` is used in every repository of the suite, with fixed tool versions. It skips vendored and generated files.
+
 ## Development Commands
 
 Run from the repository root:
@@ -64,7 +70,7 @@ uv sync
 uv run pytest
 
 # Run the linter (line-length 100, target-version py312)
-uv run ruff check src tests
+scripts/lint.sh
 
 # Start the development server
 uv run uvicorn fbmcp_ml.main:app --host 0.0.0.0 --port 5250

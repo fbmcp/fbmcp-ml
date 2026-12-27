@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from datetime import datetime
 import hashlib
 import re
+from dataclasses import dataclass, field
+from datetime import datetime
 
 from fbmcp_ml.schemas.patterns import (
     LogLineItem,
@@ -15,8 +15,16 @@ from fbmcp_ml.schemas.patterns import (
 )
 
 _MASK_RULES: list[tuple[re.Pattern[str], str]] = [
-    (re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"), "<UUID>"),
-    (re.compile(r"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?\b"), "<TS>"),
+    (
+        re.compile(
+            r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"
+        ),
+        "<UUID>",
+    ),
+    (
+        re.compile(r"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?\b"),
+        "<TS>",
+    ),
     (re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?\b"), "<IP>"),
     (re.compile(r"\b0x[0-9a-fA-F]+\b"), "<HEX>"),
     (re.compile(r"\b[0-9a-fA-F]{16,}\b"), "<HEX>"),
@@ -48,7 +56,7 @@ def _parse_ts(raw: str | None) -> float | None:
     if not raw:
         return None
     try:
-        return datetime.fromisoformat(raw.replace("Z", "+00:00")).timestamp()
+        return datetime.fromisoformat(raw).timestamp()
     except ValueError:
         return None
 
@@ -94,7 +102,7 @@ class _DrainTree:
             best = _Cluster(tokens=list(tokens), sample=item.message.strip())
             group.append(best)
         else:
-            for i, (a, b) in enumerate(zip(best.tokens, tokens)):
+            for i, (a, b) in enumerate(zip(best.tokens, tokens, strict=False)):
                 if a != b:
                     best.tokens[i] = _WILDCARD
 
@@ -131,7 +139,7 @@ def _token_similarity(template: list[str], tokens: list[str]) -> float:
     if not template:
         return 1.0
     matches = 0
-    for a, b in zip(template, tokens):
+    for a, b in zip(template, tokens, strict=False):
         if a == b or a == _WILDCARD:
             matches += 1
     return matches / len(template)
@@ -179,7 +187,9 @@ def run_pattern_clustering(request: PatternClusterRequest) -> PatternClusterResp
         if tpl is not None:
             baseline_counts[tpl] = baseline_counts.get(tpl, 0) + 1
 
-    raw_clusters = sorted(tree.clusters(), key=lambda c: c.count, reverse=True)[: request.max_clusters]
+    raw_clusters = sorted(tree.clusters(), key=lambda c: c.count, reverse=True)[
+        : request.max_clusters
+    ]
     items: list[PatternClusterItem] = []
     base_total = len(request.baseline_lines)
     for cl in raw_clusters:
