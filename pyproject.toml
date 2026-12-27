@@ -1,6 +1,6 @@
 [project]
 name = "fbmcp-ml"
-version = "4.0.0"
+version = "4.1.0"
 description = "Core domain-agnostic classical ML engine for the fbmcp suite"
 readme = "README.md"
 license = { text = "MIT" }

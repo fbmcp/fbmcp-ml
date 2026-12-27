@@ -1,6 +1,6 @@
 # Internal Architecture
 
-`fbmcp-ml` is a Python FastAPI service (`pyproject.toml`, Python `>= 3.11`, package version `4.0.0`) organized into four layers: application bootstrap and cross-cutting concerns (`main.py`, `config.py`, `auth.py`), HTTP routers (`routers/`), Pydantic v2 schemas (`schemas/`), classical ML engines (`engines/`), and a filesystem-backed model registry (`registry/`).
+`fbmcp-ml` is a Python FastAPI service (`pyproject.toml`, Python `>= 3.11`, package version `4.1.0`) organized into four layers: application bootstrap and cross-cutting concerns (`main.py`, `config.py`, `auth.py`), HTTP routers (`routers/`), Pydantic v2 schemas (`schemas/`), classical ML engines (`engines/`), and a filesystem-backed model registry (`registry/`).
 
 ## Application Entrypoint
 
