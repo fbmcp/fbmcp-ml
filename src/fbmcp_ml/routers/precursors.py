@@ -4,7 +4,6 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from fbmcp_ml.auth import require_service_token
 from fbmcp_ml.config import Settings, get_settings
 from fbmcp_ml.engines.precursors import run_precursor_mining
 from fbmcp_ml.schemas.precursors import PrecursorMineRequest, PrecursorMineResponse
@@ -12,7 +11,6 @@ from fbmcp_ml.schemas.precursors import PrecursorMineRequest, PrecursorMineRespo
 router = APIRouter(
     prefix="/v1/precursors",
     tags=["precursors"],
-    dependencies=[Depends(require_service_token)],
 )
 
 

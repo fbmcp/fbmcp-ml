@@ -5,7 +5,7 @@ Links records representing the same real-world entity across sources using Felle
 - **Router**: `src/fbmcp_ml/routers/matching.py`
 - **Schemas**: `src/fbmcp_ml/schemas/matching.py`
 - **Engine**: `src/fbmcp_ml/engines/matching.py`
-- **Endpoint**: `POST /v1/matching/link` (Bearer auth when `FBMCP_ML_API_TOKEN` is set)
+- **Endpoint**: `POST /v1/matching/link`
 - **Payload limits**:
   - `len(records) <= settings.max_matching_records` (default `50_000`; HTTP `413` if exceeded)
   - Candidate pairs after blocking `<= settings.max_matching_pairs` (default `5_000_000`; raises `TooManyPairsError` -> HTTP `413`)

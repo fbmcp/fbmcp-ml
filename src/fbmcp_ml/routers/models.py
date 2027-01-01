@@ -5,7 +5,6 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from fbmcp_ml.auth import require_service_token
 from fbmcp_ml.config import Settings, get_settings
 from fbmcp_ml.engines.risk import check_model_drift, score_risk_model, train_risk_model
 from fbmcp_ml.registry.store import ModelRegistry
@@ -23,7 +22,6 @@ from fbmcp_ml.schemas.models import (
 router = APIRouter(
     prefix="/v1/models",
     tags=["models"],
-    dependencies=[Depends(require_service_token)],
 )
 
 

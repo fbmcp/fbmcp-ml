@@ -4,7 +4,6 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from fbmcp_ml.auth import require_service_token
 from fbmcp_ml.config import Settings, get_settings
 from fbmcp_ml.engines.matching import TooManyPairsError, run_matching
 from fbmcp_ml.schemas.matching import MatchRequest, MatchResponse
@@ -12,7 +11,6 @@ from fbmcp_ml.schemas.matching import MatchRequest, MatchResponse
 router = APIRouter(
     prefix="/v1/matching",
     tags=["matching"],
-    dependencies=[Depends(require_service_token)],
 )
 
 

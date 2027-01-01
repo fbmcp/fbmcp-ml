@@ -4,7 +4,6 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from fbmcp_ml.auth import require_service_token
 from fbmcp_ml.config import Settings, get_settings
 from fbmcp_ml.engines.anomaly import run_anomaly_detection
 from fbmcp_ml.schemas.anomaly import AnomalyDetectRequest, AnomalyDetectResponse
@@ -12,7 +11,6 @@ from fbmcp_ml.schemas.anomaly import AnomalyDetectRequest, AnomalyDetectResponse
 router = APIRouter(
     prefix="/v1/anomaly",
     tags=["anomaly"],
-    dependencies=[Depends(require_service_token)],
 )
 
 

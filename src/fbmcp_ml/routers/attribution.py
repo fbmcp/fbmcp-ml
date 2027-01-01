@@ -4,7 +4,6 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from fbmcp_ml.auth import require_service_token
 from fbmcp_ml.config import Settings, get_settings
 from fbmcp_ml.engines.attribution import run_attribution_explain
 from fbmcp_ml.schemas.attribution import AttributionExplainRequest, AttributionExplainResponse
@@ -12,7 +11,6 @@ from fbmcp_ml.schemas.attribution import AttributionExplainRequest, AttributionE
 router = APIRouter(
     prefix="/v1/attribution",
     tags=["attribution"],
-    dependencies=[Depends(require_service_token)],
 )
 
 

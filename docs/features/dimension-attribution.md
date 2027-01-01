@@ -5,7 +5,7 @@ Ranks single-dimension and multi-dimension slices that explain the net change in
 - **Router**: `src/fbmcp_ml/routers/attribution.py`
 - **Schemas**: `src/fbmcp_ml/schemas/attribution.py`
 - **Engine**: `src/fbmcp_ml/engines/attribution.py`
-- **Endpoint**: `POST /v1/attribution/explain` (Bearer auth when `FBMCP_ML_API_TOKEN` is set)
+- **Endpoint**: `POST /v1/attribution/explain`
 - **Payload limit**: `len(baseline) + len(current) <= settings.max_slices` (default `50_000`; HTTP `413` if exceeded)
 
 ## Request Schema (`AttributionExplainRequest`)

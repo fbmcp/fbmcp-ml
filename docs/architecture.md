@@ -1,6 +1,6 @@
 # Internal Architecture
 
-`fbmcp-ml` is a Python FastAPI service (`pyproject.toml`, Python `>= 3.11`, package version `4.1.0`) organized into four layers: application bootstrap and cross-cutting concerns (`main.py`, `config.py`, `auth.py`), HTTP routers (`routers/`), Pydantic v2 schemas (`schemas/`), classical ML engines (`engines/`), and a filesystem-backed model registry (`registry/`).
+`fbmcp-ml` is a Python FastAPI service (`pyproject.toml`, Python `>= 3.11`, package version `4.1.0`) organized into four layers: application bootstrap and cross-cutting concerns (`main.py`, `config.py`), HTTP routers (`routers/`), Pydantic v2 schemas (`schemas/`), classical ML engines (`engines/`), and a filesystem-backed model registry (`registry/`).
 
 ## Application Entrypoint
 
@@ -8,7 +8,7 @@
 
 The app registers:
 
-- Two unauthenticated operational endpoints under the `ops` OpenAPI tag:
+- Two operational endpoints under the `ops` OpenAPI tag:
   - `GET /healthz` returning `{"status": "ok", "version": __version__}`
   - `GET /readyz` returning `{"status": "ready", "version": __version__}`
 - Seven versioned API routers, all under `/v1/`:
@@ -20,7 +20,7 @@ The app registers:
   - `/v1/patterns` (`routers/patterns.py`)
   - `/v1/precursors` (`routers/precursors.py`)
 
-In the container (`Dockerfile`), `uvicorn` runs `fbmcp_ml.main:app` bound to `0.0.0.0:5250` as the non-root system user `fbmcp`. The image defines a Docker `HEALTHCHECK` that polls `http://127.0.0.1:5250/healthz` every 30 seconds (5s timeout, 10s start period, 3 retries).
+In the container (`Dockerfile`), `uvicorn` runs `fbmcp_ml.main:app` bound to `FBMCP_ML_HOST:FBMCP_ML_PORT` (`127.0.0.1:5250`) as the non-root system user `fbmcp`. The image defines a Docker `HEALTHCHECK` that polls `http://127.0.0.1:5250/healthz` every 30 seconds (5s timeout, 10s start period, 3 retries).
 
 ## Configuration
 
@@ -28,9 +28,8 @@ In the container (`Dockerfile`), `uvicorn` runs `fbmcp_ml.main:app` bound to `0.
 
 | Environment Variable | Field | Default | Used For |
 | --- | --- | --- | --- |
-| `FBMCP_ML_HOST` | `host` | `"0.0.0.0"` | Bind host (also set in `Dockerfile`) |
+| `FBMCP_ML_HOST` | `host` | `"127.0.0.1"` | Bind host (also set in `Dockerfile`) |
 | `FBMCP_ML_PORT` | `port` | `5250` | Bind port (also set in `Dockerfile`) |
-| `FBMCP_ML_API_TOKEN` | `api_token` | `None` | Shared Bearer token required on `/v1/*` when set |
 | `FBMCP_ML_MODELS_DIR` | `models_dir` | `"./data/models"` (`/app/data/models` in `Dockerfile`) | Root directory for persisted risk models |
 | `FBMCP_ML_MAX_POINTS` | `max_points` | `50_000` | Row cap for `/v1/anomaly/detect`, `/v1/forecast/predict`, `/v1/forecast/pace`, `/v1/patterns/cluster`, `/v1/precursors/mine` |
 | `FBMCP_ML_MAX_SLICES` | `max_slices` | `50_000` | Combined `len(baseline) + len(current)` cap for `/v1/attribution/explain` |
@@ -41,28 +40,22 @@ In the container (`Dockerfile`), `uvicorn` runs `fbmcp_ml.main:app` bound to `0.
 
 Note: `POST /v1/models/{model_id}/drift` does not check `max_scoring_rows` in `routers/models.py`; it loads the model and passes the request directly to `check_model_drift`.
 
-## Authentication
+## Who May Call
 
-`src/fbmcp_ml/auth.py` implements `require_service_token` as a FastAPI dependency attached to every `/v1/*` router (`dependencies=[Depends(require_service_token)]`).
-
-- Uses `HTTPBearer(auto_error=False)`.
-- If `settings.api_token` is `None` or empty, the dependency returns immediately without requiring an `Authorization` header.
-- If `settings.api_token` is set, the dependency compares `credentials.credentials` against `settings.api_token` using `hmac.compare_digest`.
-- Missing or non-matching tokens raise `HTTPException(status_code=401, detail="Invalid or missing service token", headers={"WWW-Authenticate": "Bearer"})`.
-- `/healthz` and `/readyz` do not include this dependency so orchestrators and health checks can probe liveness without credentials.
+The service does not ask who calls. It listens on `127.0.0.1`, so only programs in its own container network reach it. A server in front of it decides who may pass: in the suite that server accepts only the certificate of `fbmcp-c`.
 
 ## Layer Responsibilities
 
 ```text
 HTTP Request
-  -> FastAPI Router (auth check, payload size limit check)
+  -> FastAPI Router (payload size limit check)
   -> Pydantic Schema (type coercion, range/pattern/cross-field validation)
   -> Engine Function (NumPy / SciPy / statsmodels / scikit-learn computation)
   -> Optional ModelRegistry (for /v1/models* only)
   -> Pydantic Response Serialization
 ```
 
-- **Routers (`src/fbmcp_ml/routers/`)**: Declare prefixes, OpenAPI tags, auth dependency, payload size checks (`HTTP 413`), and registry lookup/404 handling for `/v1/models*`. Routers contain no ML logic.
+- **Routers (`src/fbmcp_ml/routers/`)**: Declare prefixes, OpenAPI tags, payload size checks (`HTTP 413`), and registry lookup/404 handling for `/v1/models*`. Routers contain no ML logic.
 - **Schemas (`src/fbmcp_ml/schemas/`)**: Define request/response contracts with strict Pydantic v2 constraints (`min_length`, `ge`, `le`, `gt`, `lt`, regex `pattern`, and `@model_validator`). `schemas/common.py` defines `ResultStatus` (`"ok"` or `"insufficient_data"`).
 - **Engines (`src/fbmcp_ml/engines/`)**: Stateless functions (except `engines/risk.py`, which reads/writes via `ModelRegistry`). All computations run on CPU using NumPy, SciPy, statsmodels, scikit-learn, and pandas (installed transitively via statsmodels and used in `engines/risk.py`).
 
@@ -99,7 +92,7 @@ Six of the seven primitives are fully stateless per HTTP request. Only supervise
 ## Concurrency and Execution Model
 
 - All FastAPI route handlers are defined as synchronous `def` functions (not `async def`). FastAPI executes them in Starlette's thread pool so blocking CPU-bound work does not block the ASGI event loop for `/healthz` or `/readyz`.
-- The `Dockerfile` starts a single `uvicorn` worker process (`CMD ["uvicorn", "fbmcp_ml.main:app", "--host", "0.0.0.0", "--port", "5250"]`).
+- The `Dockerfile` starts a single `uvicorn` worker process (`CMD ["sh", "-c", "exec uvicorn fbmcp_ml.main:app --host \"$FBMCP_ML_HOST\" --port \"$FBMCP_ML_PORT\""]`).
 - `get_registry` constructs a lightweight `ModelRegistry` per request pointing at `settings.models_dir`. `ModelRegistry` does not use file locks around `next_version` / `save` or `delete`, so concurrent training or deletion requests for the same `model_id` are not serialized internally.
 - `engines/matching.py` processes sparse trigram similarity in chunks of `200_000` unique text pairs (`_CHUNK = 200_000`) to bound peak memory during pairwise Jaccard calculation.
 
@@ -109,7 +102,6 @@ Six of the seven primitives are fully stateless per HTTP request. Only supervise
 
 | Condition | HTTP Status | Source |
 | --- | --- | --- |
-| Missing or invalid Bearer token when `FBMCP_ML_API_TOKEN` is set | `401 Unauthorized` | `auth.py` (`require_service_token`) |
 | Model ID or requested version not found on disk | `404 Not Found` | `routers/models.py` |
 | Payload exceeds `max_points`, `max_slices`, `max_training_rows`, `max_scoring_rows`, `max_matching_records`, or `max_matching_pairs` (`TooManyPairsError`) | `413 Request Entity Too Large` | `routers/*.py` |
 | Invalid JSON types, missing required fields, out-of-range parameters, or failed `@model_validator` checks | `422 Unprocessable Entity` | FastAPI / Pydantic v2 |

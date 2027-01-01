@@ -22,7 +22,6 @@ src/fbmcp_ml/
   __init__.py                  # Package version (__version__)
   main.py                      # FastAPI app factory (create_app), /healthz, /readyz, router wiring
   config.py                    # Pydantic BaseSettings (FBMCP_ML_* env vars)
-  auth.py                      # Optional Bearer token dependency (require_service_token)
   registry/
     store.py                   # Filesystem-backed versioned model registry (ModelRegistry)
   routers/                     # Thin HTTP route handlers enforcing payload limits and calling engines
@@ -57,6 +56,7 @@ tests/                         # pytest + FastAPI TestClient suites covering hea
 
 - Run `scripts/lint.sh --fix` after every change; `scripts/lint.sh` must pass. The release pipeline runs it as the `lint` job, and `.githooks/pre-commit` runs it before a commit in clones where `git config core.hooksPath .githooks` is set.
 - The same `scripts/lint.sh` is used in every repository of the suite, with fixed tool versions. It skips vendored and generated files.
+- Run `scripts/scan.sh` before a release and after changing packages; it needs Docker and `uv`. It looks for secrets, packages with known weaknesses, and dangerous code. `.github/workflows/security.yml` runs it on pull requests, on `main`, every week and in the release pipeline. An exception (`.gitleaks.toml`, or a `nosemgrep` comment on the line) says why.
 
 ## Development Commands
 
@@ -73,12 +73,12 @@ uv run pytest
 scripts/lint.sh
 
 # Start the development server
-uv run uvicorn fbmcp_ml.main:app --host 0.0.0.0 --port 5250
+uv run uvicorn fbmcp_ml.main:app --host 127.0.0.1 --port 5250
 ```
 
 ## Code Conventions
 
 - Python `>= 3.11` with `ruff` targeting Python 3.12 and line length 100 (`[tool.ruff]` in `pyproject.toml`).
 - Keep routers thin: validate payload size caps against `Settings` and delegate computation to `src/fbmcp_ml/engines/`.
-- Enforce `require_service_token` at the router level (`dependencies=[Depends(require_service_token)]`) for all `/v1/*` routes.
+- The service does not ask who calls. Keep it on `127.0.0.1`; the server in front of it checks the caller's certificate.
 - Return `ResultStatus.INSUFFICIENT_DATA` (HTTP 200) for data-quality or sample-size guards rather than raising 4xx/5xx errors, matching existing engines.

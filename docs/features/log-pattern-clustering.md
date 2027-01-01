@@ -5,7 +5,7 @@ CPU-only Drain-style log template extraction that normalizes variable tokens, cl
 - **Router**: `src/fbmcp_ml/routers/patterns.py`
 - **Schemas**: `src/fbmcp_ml/schemas/patterns.py`
 - **Engine**: `src/fbmcp_ml/engines/patterns.py`
-- **Endpoint**: `POST /v1/patterns/cluster` (Bearer auth when `FBMCP_ML_API_TOKEN` is set)
+- **Endpoint**: `POST /v1/patterns/cluster`
 - **Payload limit**: `len(lines) <= settings.max_points` (default `50_000`; HTTP `413` if exceeded)
 
 ## Request Schema (`PatternClusterRequest`)

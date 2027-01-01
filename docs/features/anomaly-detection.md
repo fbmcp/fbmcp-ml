@@ -5,7 +5,7 @@ Seasonality-aware univariate and multivariate anomaly detection over timestamped
 - **Router**: `src/fbmcp_ml/routers/anomaly.py`
 - **Schemas**: `src/fbmcp_ml/schemas/anomaly.py`
 - **Engine**: `src/fbmcp_ml/engines/anomaly.py`
-- **Endpoint**: `POST /v1/anomaly/detect` (Bearer auth when `FBMCP_ML_API_TOKEN` is set)
+- **Endpoint**: `POST /v1/anomaly/detect`
 - **Payload limit**: `len(points) <= settings.max_points` (default `50_000`; HTTP `413` if exceeded)
 
 ## Request Schema (`AnomalyDetectRequest`)

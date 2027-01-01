@@ -5,7 +5,7 @@ Mines single-event and ordered two-step precursor patterns that precede a target
 - **Router**: `src/fbmcp_ml/routers/precursors.py`
 - **Schemas**: `src/fbmcp_ml/schemas/precursors.py`
 - **Engine**: `src/fbmcp_ml/engines/precursors.py`
-- **Endpoint**: `POST /v1/precursors/mine` (Bearer auth when `FBMCP_ML_API_TOKEN` is set)
+- **Endpoint**: `POST /v1/precursors/mine`
 - **Payload limit**: `len(events) <= settings.max_points` (default `50_000`; HTTP `413` if exceeded)
 
 ## Request Schema (`PrecursorMineRequest`)

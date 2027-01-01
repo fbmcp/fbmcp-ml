@@ -18,13 +18,19 @@ on:
 permissions:
   contents: read
 
+env:
+  VERSION: ${{ inputs.version }}
+
 jobs:
   lint:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - run: scripts/lint.sh
+
+  security:
+    uses: ./.github/workflows/security.yml
 
   test:
     runs-on: ${{ matrix.os }}
@@ -33,9 +39,9 @@ jobs:
       matrix:
         os: [ubuntu-24.04, ubuntu-24.04-arm]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       # The Python of the Docker image.
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
       - name: Install uv
@@ -47,8 +53,8 @@ jobs:
     needs: test
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
       - name: Install uv
@@ -56,7 +62,7 @@ jobs:
       - name: Build the package
         run: |
           uv build --wheel --out-dir dist
-          test -f "dist/fbmcp_ml-${{ inputs.version }}-py3-none-any.whl"
+          test -f "dist/fbmcp_ml-$VERSION-py3-none-any.whl"
       # The package on its own, without the source folder: it installs, starts and reports the release version.
       - name: Check the package
         run: |
@@ -64,8 +70,8 @@ jobs:
           uv pip install --python check/bin/python dist/*.whl
           cd check
           bin/python -c 'import sys, fbmcp_ml, fbmcp_ml.main; sys.exit(fbmcp_ml.__version__ != sys.argv[1])' \
-            "${{ inputs.version }}"
-      - uses: actions/upload-artifact@v5
+            "$VERSION"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
           name: dist-all
           path: dist/*.whl

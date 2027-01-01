@@ -13,14 +13,21 @@
   |  fbmcp-c (Control Plane & Operator API, port 5080) |
   |   - Operator gateway: /api/v1/ml/* (MlEndpoints)   |
   |   - Internal consumer: HomeService (/v1/matching)  |
-  |   - Client: MlClient (Ml__BaseUrl, Ml__Secret)     |
+  |   - Client: MlClient (Ml__BaseUrl)                 |
   +----------------------------------------------------+
                          |
                          |  Internal `app` network
-                         |  HTTP + Bearer token (FBMCP_ML_API_TOKEN)
+                         |  TLS with the certificate of fbmcp-c
                          v
   +----------------------------------------------------+
-  |  fbmcp-ml (Classical ML Engine, port 5250)         |
+  |  fbmcp-ml-entry (Caddy, port 5250)                 |
+  |   - Lets only the certificate of fbmcp-c pass      |
+  +----------------------------------------------------+
+                         |
+                         |  Shared container network, 127.0.0.1:5251
+                         v
+  +----------------------------------------------------+
+  |  fbmcp-ml (Classical ML Engine, port 5251)         |
   |   - Read-only rootfs, tmpfs /tmp (128m)            |
   |   - Volume: ml_data -> /app/data (/app/data/models)|
   +----------------------------------------------------+
@@ -30,11 +37,10 @@
 
 In `fbmcp-docker/docker-compose.yml`:
 
-- **Network**: `fbmcp-ml` is attached exclusively to the internal `app` network (`networks: [app]`). It is not attached to `edge` (Caddy reverse proxy) and not attached to `data` (PostgreSQL databases). No host port is published.
+- **Network**: `fbmcp-ml` is attached exclusively to the internal `app` network (`networks: [app]`). It is not attached to `edge` (Caddy reverse proxy) and not attached to `data` (PostgreSQL databases). No host port is published. `fbmcp-ml-entry` answers on that network with TLS 1.3 and shares the network namespace of `fbmcp-ml`, which itself listens on `127.0.0.1` only.
 - **Hardening**: Runs under the compose `*hardened` template with `read_only: true`, a `128m` `tmpfs` mount at `/tmp`, `mem_limit` defaulting to `1g` (`FBMCP_ML_MEMORY`), and `cpus` defaulting to `1.0` (`FBMCP_ML_CPUS`). Inside the container, the process runs as the non-root `fbmcp` user.
 - **Persistent storage**: The named Docker volume `ml_data` is mounted at `/app/data`, with `FBMCP_ML_MODELS_DIR=/app/data/models`. Trained supervised risk models persist across container restarts in this volume.
-- **Health check**: Compose polls `http://127.0.0.1:5250/healthz` every 10 seconds (5s timeout, 10 retries).
-- **Preflight secret check**: The compose `preflight` service validates `FBMCP_ML_SECRET` before startup in production deployments so default development secrets are rejected.
+- **Health check**: Compose polls `http://127.0.0.1:5251/healthz` every 10 seconds (5s timeout, 10 retries).
 
 ## Exclusive Caller: `fbmcp-c`
 
@@ -42,8 +48,7 @@ Only `fbmcp-c` communicates with `fbmcp-ml`. In `fbmcp-c`, `MlClient` (`Fbmcp.Ap
 
 | `fbmcp-c` Setting | `fbmcp-docker` Variable | `fbmcp-ml` Counterpart | Purpose |
 | --- | --- | --- | --- |
-| `Ml__BaseUrl` | `FBMCP_ML_BASE_URL` (default `http://fbmcp-ml:5250`) | `FBMCP_ML_HOST` / `FBMCP_ML_PORT` (`5250`) | Internal base URL; leaving it empty disables ML in `fbmcp-c` |
-| `Ml__Secret` | `FBMCP_ML_SECRET` | `FBMCP_ML_API_TOKEN` | Shared Bearer token sent in `Authorization: Bearer <secret>` |
+| `Ml__BaseUrl` | `FBMCP_ML_BASE_URL` (default `https://fbmcp-ml:5250`) | The port of `fbmcp-ml-entry` | Internal base URL; leaving it empty disables ML in `fbmcp-c` |
 | `Ml__TimeoutSeconds` | (option default, minimum 5s) | — | Per-request HTTP timeout enforced by `MlClient` |
 
 `fbmcp-c` calls `fbmcp-ml` in two ways:

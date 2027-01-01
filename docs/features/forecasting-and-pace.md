@@ -5,7 +5,7 @@ Provides univariate time-series forecasting with `p10`/`p50`/`p90` intervals and
 - **Router**: `src/fbmcp_ml/routers/forecast.py`
 - **Schemas**: `src/fbmcp_ml/schemas/forecast.py`
 - **Engine**: `src/fbmcp_ml/engines/forecast.py`
-- **Endpoints** (Bearer auth when `FBMCP_ML_API_TOKEN` is set):
+- **Endpoints**:
   - `POST /v1/forecast/predict` (`len(points) <= settings.max_points`, default `50_000`, HTTP `413` if exceeded)
   - `POST /v1/forecast/pace` (`len(history) <= settings.max_points`, default `50_000`, HTTP `413` if exceeded)
 

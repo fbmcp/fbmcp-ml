@@ -18,10 +18,10 @@ uv sync
 ## Run Locally
 
 ```bash
-uv run uvicorn fbmcp_ml.main:app --host 0.0.0.0 --port 5250
+uv run uvicorn fbmcp_ml.main:app --host 127.0.0.1 --port 5250
 ```
 
-Configuration is loaded from environment variables prefixed with `FBMCP_ML_` (for example `FBMCP_ML_API_TOKEN` and `FBMCP_ML_MODELS_DIR`). When `FBMCP_ML_API_TOKEN` is unset, endpoints accept unauthenticated requests; when set, all `/v1/*` routes require `Authorization: Bearer <token>`.
+Configuration is loaded from environment variables prefixed with `FBMCP_ML_` (for example `FBMCP_ML_MODELS_DIR`). The service does not ask who calls, so it listens on `127.0.0.1` only.
 
 Verify the service is running:
 
@@ -41,11 +41,12 @@ scripts/lint.sh
 
 ```bash
 docker build -t fbmcp-ml .
-docker run --rm -p 5250:5250 \
-  -e FBMCP_ML_API_TOKEN=change-me \
+docker run --rm --name fbmcp-ml \
   -v ml_data:/app/data \
   fbmcp-ml
 ```
+
+It answers inside the container only. Another container reaches it with `--network container:fbmcp-ml`.
 
 ## Format and Lint
 

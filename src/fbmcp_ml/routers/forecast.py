@@ -4,7 +4,6 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from fbmcp_ml.auth import require_service_token
 from fbmcp_ml.config import Settings, get_settings
 from fbmcp_ml.engines.forecast import run_forecast_predict, run_pace_forecast
 from fbmcp_ml.schemas.forecast import (
@@ -17,7 +16,6 @@ from fbmcp_ml.schemas.forecast import (
 router = APIRouter(
     prefix="/v1/forecast",
     tags=["forecast"],
-    dependencies=[Depends(require_service_token)],
 )
 
 

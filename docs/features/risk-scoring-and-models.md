@@ -6,7 +6,7 @@ Trains, versions, persists, scores, and monitors binary classification models fo
 - **Schemas**: `src/fbmcp_ml/schemas/models.py`
 - **Engine**: `src/fbmcp_ml/engines/risk.py`
 - **Registry**: `src/fbmcp_ml/registry/store.py`
-- **Endpoints** (all require Bearer auth when `FBMCP_ML_API_TOKEN` is set):
+- **Endpoints**:
   - `GET /v1/models` — List the latest version summary of every stored model.
   - `POST /v1/models` — Train and persist a new model version (`len(rows) <= settings.max_training_rows`, default `100_000`, HTTP `413` if exceeded).
   - `GET /v1/models/{model_id}?version=<N>` — Inspect latest or specific version summary (HTTP `404` if missing).
